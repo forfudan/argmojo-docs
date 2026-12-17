@@ -2,7 +2,7 @@
 # Builds the book into book/.
 #
 #   bash scripts/build.sh                                   # manual from ARGMOJO_REF below
-#   ARGMOJO_REF=v0.10.0 bash scripts/build.sh               # from another tag or branch
+#   ARGMOJO_REF=main bash scripts/build.sh                  # from another tag or branch
 #   ARGMOJO_MANUAL=../argmojo/docs/user_manual.md bash scripts/build.sh   # a local copy
 #
 # It splits the manual into src/ (scripts/split_manual.py), then runs
@@ -12,10 +12,9 @@
 # cannot reach the site.
 set -euo pipefail
 
-# The argmojo branch or tag that the site shows. It should become the latest
-# release tag once a release has the `mdbook:` comments in its manual. This is
-# the one line to change.
-: "${ARGMOJO_REF:=main}"
+# The argmojo branch or tag that the site shows: the latest release. Change
+# this one line after each release.
+: "${ARGMOJO_REF:=v0.11.0}"
 
 # The release that theme/index.hbs was copied from. The template has to
 # match the mdbook that renders it, so change both together (see README.md).

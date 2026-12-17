@@ -16,9 +16,9 @@ You need Python 3. `scripts/build.sh` uses mdBook v0.5.4: the `mdbook` on
 `.cache/`.
 
 ```sh
-bash scripts/build.sh                                   # manual from ARGMOJO_REF (main)
+bash scripts/build.sh                                   # manual from ARGMOJO_REF (v0.11.0)
 ARGMOJO_MANUAL=../argmojo/docs/user_manual.md bash scripts/build.sh   # a local copy
-ARGMOJO_REF=v0.10.0 bash scripts/build.sh               # another tag or branch
+ARGMOJO_REF=main bash scripts/build.sh                  # another tag or branch
 ```
 
 The book is written to `book/`. To preview while you edit the manual (after
@@ -101,10 +101,10 @@ heading.
 ## Which version of the manual
 
 The site shows the manual of the argmojo branch or tag in `ARGMOJO_REF`, set on
-one line near the top of `scripts/build.sh`. It is `main` for now. It should
-become the latest release tag once a release has the `mdbook:` comments in its
-manual. That one line is the whole change (and argmojo's
-`rebuild_book.yaml` should then run on a release; see its comments).
+one line near the top of `scripts/build.sh`. It is the latest release,
+`v0.11.0`, the first with the `mdbook:` comments in its manual. After each
+release, change that line to the new tag. Changes to the manual on argmojo's
+`main` reach the site with the next release.
 
 ## The theme
 
@@ -144,7 +144,7 @@ with static assets. `wrangler.jsonc` tells it to serve the `book/` folder.
    - Build command: `bash scripts/build.sh`
    - Deploy command: `npx wrangler deploy`
    - Optional variable `ARGMOJO_REF`: the argmojo branch or tag to build from
-     (default `main`).
+     (default: the tag in `scripts/build.sh`).
 3. Save and deploy. Each push to `main` rebuilds the site.
 4. **Settings** → **Domains & Routes** → add the custom domain
    `argmojo.mojo-lang.com`. If the DNS of `mojo-lang.com` is on Cloudflare, it
