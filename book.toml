@@ -17,15 +17,17 @@ create-missing = false
 default-theme = "light"
 preferred-dark-theme = "coal"
 additional-css = ["theme/ink.css", "theme/custom.css"]
-# A search splits its words at dots too (see the file).
-additional-js = ["theme/search-dots.js"]
+# A search splits its words at dots too, and the top bar has a version menu
+# (see the files).
+additional-js = ["theme/search-dots.js", "theme/version-menu.js"]
 # The sidebar lists the chapters without numbers.
 no-section-label = true
 git-repository-url = "https://github.com/forfudan/argmojo"
 # Every page comes from the one manual, so every "edit" button opens it.
 edit-url-template = "https://github.com/forfudan/argmojo/edit/main/docs/user_manual.md"
-# The site is served at the root of argmojo.mojo-lang.com. The 404 page uses
-# `site-url` to find the styles. `cname` writes a CNAME file, which only GitHub
+# The latest release is served at the root of argmojo.mojo-lang.com, the other
+# versions in folders (versions.txt); scripts/build.sh sets `site-url` for
+# each. The 404 page uses `site-url` to find the styles. `cname` writes a CNAME file, which only GitHub
 # Pages reads; Cloudflare ignores it.
 site-url = "/"
 cname = "argmojo.mojo-lang.com"

@@ -41,3 +41,30 @@
     color: #2A2923;
   }
 }
+
+/* The version menu in the top bar and the note on pages that are not the
+   latest release (theme/version-menu.js). */
+.version-menu {
+  margin: 0 0.5em;
+  font-size: 0.85em;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--table-border-color);
+  border-radius: 4px;
+  padding: 0.2em 0.3em;
+  max-width: 11em;
+}
+.content .version-note {
+  font-size: 0.9em;
+  margin: 1em 0;
+  padding: 0.6em 0.9em;
+  border: 1px solid var(--quote-border);
+  border-radius: 4px;
+  background: var(--quote-bg);
+}
+@media (max-width: 600px) {
+  .version-menu { max-width: 7.5em; margin: 0 0.2em; }
+}
+@media print {
+  .version-menu, .content .version-note { display: none; }
+}
