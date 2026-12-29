@@ -10,5 +10,8 @@
     "directory": "./book",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
-  }
+  },
+  // A pull request is deployed as a preview (`npx wrangler preview`), which
+  // needs this block; the settings above apply to previews too.
+  "previews": {}
 }
