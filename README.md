@@ -16,35 +16,37 @@ You need Python 3. `scripts/build.sh` uses mdBook v0.5.4: the `mdbook` on
 `.cache/`.
 
 ```sh
-bash scripts/build.sh                                   # manual from ARGMOJO_REF (v0.11.0)
-ARGMOJO_MANUAL=../argmojo/docs/user_manual.md bash scripts/build.sh   # a local copy
-ARGMOJO_REF=main bash scripts/build.sh                  # another tag or branch
+bash scripts/build.sh                                   # every version in versions.txt
+ARGMOJO_MANUAL=../argmojo/docs/user_manual.md bash scripts/build.sh   # / only, from a local copy
+ARGMOJO_REF=main bash scripts/build.sh                  # / from another tag or branch
 ```
 
-The book is written to `book/`. To preview while you edit the manual (after
+The site is written to `book/`. To look at it with the version menu, serve that folder, e.g. `python3 -m http.server -d book`. To preview while you edit the manual (after
 one `build.sh`, which fetches mdbook):
 
 ```sh
 python3 scripts/split_manual.py --manual ../argmojo/docs/user_manual.md
-.cache/mdbook-v0.5.4/mdbook serve --open      # or `mdbook serve` if yours is v0.5.4
+.cache/mdbook-v0.5.4/mdbook serve --open -d .cache/serve   # or `mdbook serve` if yours is v0.5.4
 ```
 
 Run the split again after each change to the manual. `mdbook serve` then
-reloads the page.
+reloads the page. It shows one version and no version menu; `-d .cache/serve` keeps it from overwriting the site in `book/`.
 
 ## Where things are
 
 | Path | What it is |
 | --- | --- |
+| `versions.txt` | the versions the site shows, and where |
 | `book.toml` | the mdBook settings |
 | `scripts/split_manual.py` | cuts the manual into `src/` and writes `src/SUMMARY.md` |
-| `scripts/build.sh` | runs the split, then `mdbook build`; fails on any mdbook warning |
+| `scripts/build.sh` | runs the split, then `mdbook build`, for each version; fails on any mdbook warning |
 | `theme/index.hbs` | mdBook's own template with three changes (see below) |
 | `theme/ink.css` | the Ink colours, light and dark |
-| `theme/custom.css` | the reading width, the line height, the page notes, code wrapping on phones, and printing |
-| `theme/head.hbs` | link-preview tags for every page |
+| `theme/custom.css` | the reading width, the line height, the page notes, the version menu, code wrapping on phones, and printing |
+| `theme/head.hbs` | link-preview tags for every page, and the list of versions |
 | `theme/favicon.svg` | the tab icon |
 | `theme/search-dots.js` | splits a search at dots |
+| `theme/version-menu.js` | the version menu, and the note on pages that are not the latest release |
 | `scripts/patch_search.js` | lets the search find a method by its own name |
 | `redirects.txt` | old page paths and where they moved |
 | `src/` | the pages; written by the script, not committed |
@@ -100,11 +102,18 @@ heading.
 
 ## Which version of the manual
 
-The site shows the manual of the argmojo branch or tag in `ARGMOJO_REF`, set on
-one line near the top of `scripts/build.sh`. It is the latest release,
-`v0.11.0`, the first with the `mdbook:` comments in its manual. After each
-release, change that line to the new tag. Changes to the manual on argmojo's
-`main` reach the site with the next release.
+The site shows each version in `versions.txt`, one line each: the folder it is served at, the argmojo branch or tag it is built from, and its name in the version menu.
+
+| Path | Built from |
+| --- | --- |
+| `/` | the latest release, `v0.11.0`; the default, so old links keep working |
+| `/dev/` | argmojo `main`, with a note at the top of each page that it may describe features not released yet |
+
+After each release, change the first line to the new tag. An older release can be added as a line `/vX.Y.Z/`, but only from `v0.11.0` on: earlier manuals have no `mdbook:` comments.
+
+The menu in the top bar goes to the same page in the other version, or to its front page if it has no such page. The build writes the list it reads, `versions.js`, at the site root. Every version is built again on each deploy, as Cloudflare replaces the whole site.
+
+Only the book at `/` has a sitemap. The other versions are sent with the header `X-Robots-Tag: noindex` (from `book/_headers`), so a search engine shows the release. Each version has its own search, 404 page and redirects. The edit button always opens the manual on `main`, the only place it can be changed.
 
 ## The theme
 
@@ -143,8 +152,8 @@ with static assets. `wrangler.jsonc` tells it to serve the `book/` folder.
 2. Build settings:
    - Build command: `bash scripts/build.sh`
    - Deploy command: `npx wrangler deploy`
-   - Optional variable `ARGMOJO_REF`: the argmojo branch or tag to build from
-     (default: the tag in `scripts/build.sh`).
+   - Optional variable `ARGMOJO_REF`: the argmojo branch or tag to build `/`
+     from (default: the first line of `versions.txt`).
 3. Save and deploy. Each push to `main` rebuilds the site.
 4. **Settings** → **Domains & Routes** → add the custom domain
    `argmojo.mojo-lang.com`. If the DNS of `mojo-lang.com` is on Cloudflare, it
@@ -155,7 +164,7 @@ the site, create a deploy hook in the Worker (**Settings** → **Builds** →
 **Deploy Hooks**, branch `main`) and save its URL as the secret
 `CLOUDFLARE_DEPLOY_HOOK` in the **argmojo** repository. argmojo's workflow
 `.github/workflows/rebuild_book.yaml` calls it when `docs/user_manual.md`
-changes on `main`. Retrying the latest build in the Cloudflare dashboard does
+changes on `main`, which brings the change to `/dev/`. The build fetches a branch at its latest commit, so it does not get a cached copy from before the push. Retrying the latest build in the Cloudflare dashboard does
 the same by hand.
 
 The build needs the `mdbook:` comments in the manual. An argmojo branch without

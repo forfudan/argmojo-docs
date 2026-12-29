@@ -1,0 +1,12 @@
+# The versions of the manual that the site shows, one per line:
+#
+#   path   the folder the book is served at; the first line must be /
+#   ref    the argmojo branch or tag to build it from
+#   label  the name in the version menu (the rest of the line)
+#
+# The first line is the latest release. After each release, change its ref
+# and label to the new tag. An older release can be added below as
+# /vX.Y.Z/, but only from v0.11.0 on: earlier manuals have no `mdbook:`
+# comments to split them by.
+/       v0.11.0  v0.11.0 (latest release)
+/dev/   main     main (unreleased)
